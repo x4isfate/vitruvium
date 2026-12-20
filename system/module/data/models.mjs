@@ -58,6 +58,8 @@ class BaseActorModel extends foundry.abstract.TypeDataModel {
       }),
       description: new fields.HTMLField({ required: true, blank: true }),
       notes: new fields.HTMLField({ required: true, blank: true }),
+      // До 0.3 статусы, уровни и аспекты лежали списками в актере. Теперь это предметы,
+      // а поля остаются, чтобы миграция могла их прочитать. Лист их не показывает.
       statuses: statusesField(),
       levels: levelsField(),
       aspects: aspectsField()
@@ -150,5 +152,46 @@ export class PropertyModel extends foundry.abstract.TypeDataModel {
       statuses: statusesField(),
       levels: levelsField()
     };
+  }
+}
+
+/** Статус: короткое описание вроде «Ранение в плечо». */
+export class StatusModel extends foundry.abstract.TypeDataModel {
+  static defineSchema() {
+    return {
+      description: new fields.HTMLField({ required: true, blank: true })
+    };
+  }
+}
+
+/** Уровень: числовое значение с необязательным максимумом («Боезапас 2/20»). */
+export class LevelModel extends foundry.abstract.TypeDataModel {
+  static defineSchema() {
+    return {
+      value: new fields.NumberField({ required: true, integer: true, initial: 0 }),
+      max: new fields.NumberField({ required: false, nullable: true, integer: true, initial: null }),
+      description: new fields.HTMLField({ required: true, blank: true })
+    };
+  }
+}
+
+/** Аспект: чего касается, текущий уровень, расписанные уровни и статусы. */
+export class AspectModel extends foundry.abstract.TypeDataModel {
+  static defineSchema() {
+    return {
+      subject: new fields.StringField({ required: true, blank: true, initial: "" }),
+      value: new fields.NumberField({ required: true, integer: true, initial: 0 }),
+      scale: new fields.ArrayField(new fields.SchemaField({
+        value: new fields.NumberField({ required: true, integer: true, initial: 0 }),
+        label: new fields.StringField({ required: true, blank: true, initial: "" })
+      })),
+      statuses: new fields.ArrayField(new fields.StringField({ blank: true })),
+      description: new fields.HTMLField({ required: true, blank: true })
+    };
+  }
+
+  /** Подпись текущего уровня по шкале. */
+  get current() {
+    return this.scale.find(s => s.value === this.value)?.label ?? "";
   }
 }

@@ -3,12 +3,14 @@ import VitruviumDie from "./dice/vitruvium-die.mjs";
 import { registerDiceGuard, findForbiddenDie } from "./dice/dice-guard.mjs";
 import { check, rollCheck, prepareCheck } from "./dice/check.mjs";
 import { registerChatHooks, requestCheck } from "./dice/chat.mjs";
-import { CharacterModel, NpcModel, DomainModel, AttributeModel, PropertyModel } from "./data/models.mjs";
+import { CharacterModel, NpcModel, DomainModel, AttributeModel, PropertyModel, StatusModel, LevelModel, AspectModel } from "./data/models.mjs";
 import { VitruviumActor, VitruviumItem } from "./documents/documents.mjs";
 import VitruviumActorSheet from "./sheets/actor-sheet.mjs";
 import VitruviumItemSheet from "./sheets/item-sheet.mjs";
 import WelcomeWindow, { WelcomeMenu } from "./apps/welcome.mjs";
-import StatsWindow from "./apps/stats.mjs";
+import { openBrief } from "./apps/stats.mjs";
+import { migrateWorld, registerMigrationHooks } from "./migration.mjs";
+import { registerThemes, applyTheme } from "./themes.mjs";
 
 /**
  * В манифесте одно название на оба языка, его видно на экране настройки Foundry.
@@ -35,7 +37,10 @@ Hooks.once("init", () => {
   CONFIG.Actor.documentClass = VitruviumActor;
   CONFIG.Item.documentClass = VitruviumItem;
   Object.assign(CONFIG.Actor.dataModels, { character: CharacterModel, npc: NpcModel });
-  Object.assign(CONFIG.Item.dataModels, { domain: DomainModel, attribute: AttributeModel, property: PropertyModel });
+  Object.assign(CONFIG.Item.dataModels, {
+    domain: DomainModel, attribute: AttributeModel, property: PropertyModel,
+    status: StatusModel, level: LevelModel, aspect: AspectModel
+  });
   CONFIG.Actor.trackableAttributes = {
     character: { bar: ["inspiration"], value: [] },
     npc: { bar: ["inspiration"], value: [] }
@@ -54,15 +59,18 @@ Hooks.once("init", () => {
     types: ["character", "npc"], makeDefault: true, label: "VITRUVIUM.Sheet.actor"
   });
   DSC.registerSheet(Item, "vitruvium", VitruviumItemSheet, {
-    types: ["domain", "attribute", "property"], makeDefault: true, label: "VITRUVIUM.Sheet.item"
+    types: ["domain", "attribute", "property", "status", "level", "aspect"], makeDefault: true, label: "VITRUVIUM.Sheet.item"
   });
 
   registerSettings();
   registerHandlebars();
   registerChatHooks();
+  registerMigrationHooks();
 
   foundry.applications.handlebars.loadTemplates([
     "systems/vitruvium/templates/actor/header.hbs",
+    "systems/vitruvium/templates/actor/strip.hbs",
+    "systems/vitruvium/templates/actor/brief.hbs",
     "systems/vitruvium/templates/actor/tabs.hbs",
     "systems/vitruvium/templates/actor/tab-description.hbs",
     "systems/vitruvium/templates/actor/tab-domains.hbs",
@@ -90,14 +98,24 @@ Hooks.once("init", () => {
     requestCheck,
     findForbiddenDie,
     welcome: () => new WelcomeWindow().render(true),
-    apps: { WelcomeWindow, StatsWindow, VitruviumActorSheet, VitruviumItemSheet },
-    stats: actor => StatsWindow.open(actor)
+    apps: { WelcomeWindow, VitruviumActorSheet, VitruviumItemSheet },
+    stats: actor => openBrief(actor),
+    brief: actor => openBrief(actor),
+    applyTheme,
+    migrateWorld
   };
 
   Hooks.callAll("vitruvium.init", game.vitruvium);
 });
 
-Hooks.once("ready", () => {
+Hooks.once("setup", () => {
+  registerThemes();
+  applyTheme();
+});
+
+Hooks.once("ready", async () => {
+  applyTheme();
+  await migrateWorld();
   Hooks.callAll("vitruvium.ready", game.vitruvium);
   WelcomeWindow.maybeShow();
 });

@@ -1,4 +1,5 @@
-import StatsWindow from "../apps/stats.mjs";
+import { prepareBrief } from "../apps/stats.mjs";
+import { captureMotion, playMotion, syncThumbs, animateEnter, toggleOpen } from "./motion.mjs";
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
 const TextEditor = () => foundry.applications.ux.TextEditor.implementation;
@@ -26,6 +27,17 @@ export function formatScale(scale) {
   return (scale ?? []).map(s => `${s.value} ${s.label}`.trim()).join("\n");
 }
 
+/** Поля аспекта из формы: шкала строками и статусы через запятую. */
+export function normalizeAspect(system) {
+  if ( !system ) return system;
+  if ( "scaleText" in system ) { system.scale = parseScale(system.scaleText); delete system.scaleText; }
+  if ( "statusesText" in system ) {
+    system.statuses = String(system.statusesText).split(/[,\n]/).map(s => s.trim()).filter(Boolean);
+    delete system.statusesText;
+  }
+  return system;
+}
+
 /** Приводит присланные формой списки статусов, уровней и аспектов к массивам. */
 export function normalizeLists(system) {
   if ( !system ) return;
@@ -49,6 +61,11 @@ export function normalizeLists(system) {
   }
 }
 
+
+/** Режимы листа: полный и краткий. Выбор хранится в браузере для каждого актера. */
+const MODES = ["full", "brief"];
+const modeKey = actor => `vitruvium.sheetMode.${actor.uuid}`;
+
 export default class VitruviumActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   static DEFAULT_OPTIONS = {
     classes: ["vitruvium", "vitruvium-sheet", "actor"],
@@ -62,19 +79,20 @@ export default class VitruviumActorSheet extends HandlebarsApplicationMixin(Acto
       setInspiration: VitruviumActorSheet.#onSetInspiration,
       setLevel: VitruviumActorSheet.#onSetLevel,
       setDomainLevel: VitruviumActorSheet.#onSetDomainLevel,
+      setMode: VitruviumActorSheet.#onSetMode,
       editPortrait: VitruviumActorSheet.#onEditPortrait,
       itemCreate: VitruviumActorSheet.#onItemCreate,
       itemEdit: VitruviumActorSheet.#onItemEdit,
       itemDelete: VitruviumActorSheet.#onItemDelete,
       itemToggle: VitruviumActorSheet.#onItemToggle,
-      listAdd: VitruviumActorSheet.#onListAdd,
-      listRemove: VitruviumActorSheet.#onListRemove,
-      openStats: VitruviumActorSheet.#onOpenStats
+      itemStep: VitruviumActorSheet.#onItemStep
     }
   };
 
   static PARTS = {
     header: { template: "systems/vitruvium/templates/actor/header.hbs" },
+    strip: { template: "systems/vitruvium/templates/actor/strip.hbs" },
+    brief: { template: "systems/vitruvium/templates/actor/brief.hbs", scrollable: [""] },
     tabs: { template: "systems/vitruvium/templates/actor/tabs.hbs" },
     description: { template: "systems/vitruvium/templates/actor/tab-description.hbs", scrollable: [""] },
     domains: { template: "systems/vitruvium/templates/actor/tab-domains.hbs", scrollable: [""] },
@@ -98,8 +116,49 @@ export default class VitruviumActorSheet extends HandlebarsApplicationMixin(Acto
     }
   };
 
-  /** Какие домены развёрнуты в списке. */
+  /** Какие предметы развёрнуты в списках. */
   _expanded = new Set();
+
+  /** Состояние отметок до перерисовки, чтобы показать, что изменилось. */
+  _motion = null;
+
+  /** Текущий режим: полный лист или краткий. */
+  get mode() {
+    if ( !this._mode ) {
+      let stored = null;
+      try { stored = globalThis.localStorage?.getItem(modeKey(this.actor)); } catch { /* приватный режим браузера */ }
+      this._mode = MODES.includes(stored) ? stored : "full";
+    }
+    return this._mode;
+  }
+
+  /** Переключить режим без перерисовки: меняются классы, переключатель едет к новой кнопке. */
+  setMode(mode, { render = true } = {}) {
+    if ( !MODES.includes(mode) ) return;
+    const changed = mode !== this.mode;
+    this._mode = mode;
+    try { globalThis.localStorage?.setItem(modeKey(this.actor), mode); } catch { /* не страшно */ }
+    if ( !render || !this.element ) return;
+    this.#applyMode(changed);
+  }
+
+  #applyMode(animate) {
+    const root = this.element;
+    const mode = this.mode;
+    root.classList.toggle("v-mode-brief", mode === "brief");
+    root.classList.toggle("v-mode-full", mode === "full");
+    for ( const btn of root.querySelectorAll("[data-action='setMode']") ) {
+      const on = btn.dataset.mode === mode;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-pressed", String(on));
+    }
+    syncThumbs(root, { animate });
+    if ( !animate ) return;
+    const shown = mode === "brief"
+      ? root.querySelectorAll("[data-mode-pane='brief']")
+      : root.querySelectorAll("[data-mode-pane='full'], .v-tabs, .v-pane.active");
+    shown.forEach(el => animateEnter(el));
+  }
 
   /** @override */
   async _prepareContext(options) {
@@ -142,16 +201,28 @@ export default class VitruviumActorSheet extends HandlebarsApplicationMixin(Acto
         description: await enrich(d.system.description)
       });
     }
-    const simpleList = async type => {
+
+    /** Строки списка предметов. Уровни и аспекты получают счётчик с кнопками −/+. */
+    const list = async type => {
       const out = [];
       for ( const i of items.filter(x => x.type === type) ) {
-        out.push({
+        const s = i.system;
+        const row = {
           id: i.id, name: i.name, img: i.img,
           expanded: this._expanded.has(i.id),
-          description: await enrich(i.system.description),
-          statuses: i.system.statuses ?? [],
-          levels: i.system.levels ?? []
-        });
+          description: await enrich(s.description),
+          statuses: s.statuses ?? [],
+          levels: s.levels ?? []
+        };
+        if ( type === "level" ) row.counter = { value: s.value, max: s.max };
+        if ( type === "aspect" ) {
+          row.counter = { value: s.value, max: null, label: s.current };
+          row.subject = s.subject;
+          row.scale = s.scale.map(x => ({ ...x, on: x.value === s.value }));
+          row.statuses = s.statuses.map(name => ({ name }));
+        }
+        row.hasBody = Boolean(row.description || row.scale?.length || (type === "aspect" && row.statuses.length));
+        out.push(row);
       }
       return out;
     };
@@ -185,22 +256,22 @@ export default class VitruviumActorSheet extends HandlebarsApplicationMixin(Acto
       isCharacter,
       isGM: game.user.isGM,
       editable,
+      canRoll: actor.isOwner,
+      canEditInspiration: game.user.isGM || editable,
+      mode: this.mode,
+      modeBrief: this.mode === "brief",
       characteristics,
       inspiration,
       inspirationIcon: cfg.inspirationIcon,
       levels,
       budget,
       domains,
-      attributes: await simpleList("attribute"),
-      property: await simpleList("property"),
-      statuses: system.statuses,
-      levelsList: system.levels,
-      aspects: system.aspects.map(a => ({
-        ...a,
-        scaleText: formatScale(a.scale),
-        statusesText: (a.statuses ?? []).join(", "),
-        current: a.scale?.find(s => s.value === a.value)?.label ?? ""
-      })),
+      attributes: await list("attribute"),
+      property: await list("property"),
+      statuses: await list("status"),
+      levelsList: await list("level"),
+      aspects: await list("aspect"),
+      brief: prepareBrief(actor, characteristics),
       descriptionHTML: await enrich(system.description),
       notesHTML: await enrich(system.notes),
       tabs: this._prepareTabs("primary")
@@ -222,9 +293,34 @@ export default class VitruviumActorSheet extends HandlebarsApplicationMixin(Acto
   }
 
   /** @override */
+  async _preRender(context, options) {
+    await super._preRender(context, options);
+    this._motion = captureMotion(this.element);
+  }
+
+  /** @override */
   _onRender(context, options) {
     super._onRender(context, options);
     this.element.classList.add(`type-${this.actor.type}`);
+    this.#applyMode(false);
+    playMotion(this.element, this._motion);
+    this._motion = null;
+  }
+
+  /** @override */
+  changeTab(tab, group, options = {}) {
+    const before = this.tabGroups[group];
+    super.changeTab(tab, group, options);
+    if ( !this.element || before === tab ) return;
+    syncThumbs(this.element, { animate: true });
+    const pane = this.element.querySelector(`.tab[data-group="${group}"][data-tab="${tab}"]`);
+    if ( pane ) animateEnter(pane);
+  }
+
+  /** @override */
+  _onPosition(position) {
+    super._onPosition?.(position);
+    if ( this.element ) syncThumbs(this.element, { animate: false });
   }
 
   /* ------------------------------------------------------------ */
@@ -252,7 +348,7 @@ export default class VitruviumActorSheet extends HandlebarsApplicationMixin(Acto
   }
 
   static async #onSetInspiration(event, target) {
-    if ( !this.isEditable ) return;
+    if ( !(game.user.isGM || this.isEditable) ) return;
     const n = Number(target.dataset.value);
     const current = this.actor.system.inspiration.value;
     return this.actor.update({ "system.inspiration.value": current === n ? n - 1 : n });
@@ -270,6 +366,10 @@ export default class VitruviumActorSheet extends HandlebarsApplicationMixin(Acto
     const L = CONFIG.VITRUVIUM.limits.domain;
     const value = Math.clamp(item.system.level === n && n > L.min ? n - 1 : n, L.min, L.max);
     return item.update({ "system.level": value });
+  }
+
+  static #onSetMode(event, target) {
+    this.setMode(target.dataset.mode);
   }
 
   static async #onEditPortrait(event, target) {
@@ -301,31 +401,28 @@ export default class VitruviumActorSheet extends HandlebarsApplicationMixin(Acto
     return item.deleteDialog();
   }
 
+  /** Развернуть или свернуть предмет без перерисовки листа, с плавной анимацией высоты. */
   static #onItemToggle(event, target) {
-    const id = target.closest("[data-item-id]").dataset.itemId;
-    if ( this._expanded.has(id) ) this._expanded.delete(id);
-    else this._expanded.add(id);
-    this.render();
+    const li = target.closest("[data-item-id]");
+    const id = li.dataset.itemId;
+    const open = !this._expanded.has(id);
+    if ( open ) this._expanded.add(id);
+    else this._expanded.delete(id);
+    toggleOpen(li, open);
   }
 
-  static async #onListAdd(event, target) {
-    const list = target.dataset.list;
-    const current = foundry.utils.deepClone(this.actor.system.toObject()[list] ?? []);
-    const blank = { statuses: { name: "" }, levels: { name: "", value: 0, max: null }, aspects: { name: "", subject: "", value: 0, scale: [], statuses: [] } }[list];
-    if ( !blank ) return;
-    current.push(blank);
-    return this.actor.update({ [`system.${list}`]: current });
-  }
-
-  static async #onListRemove(event, target) {
-    const list = target.dataset.list;
-    const index = Number(target.dataset.index);
-    const current = foundry.utils.deepClone(this.actor.system.toObject()[list] ?? []);
-    current.splice(index, 1);
-    return this.actor.update({ [`system.${list}`]: current });
-  }
-
-  static #onOpenStats() {
-    return StatsWindow.open(this.actor);
+  /** −/+ у уровня или аспекта. Уровень не уходит ниже нуля и выше максимума. */
+  static async #onItemStep(event, target) {
+    if ( !this.isEditable ) return;
+    const item = this.actor.items.get(target.closest("[data-item-id]").dataset.itemId);
+    if ( !item ) return;
+    const delta = Number(target.dataset.delta) || 0;
+    let value = (item.system.value ?? 0) + delta;
+    if ( item.type === "level" ) {
+      value = Math.max(0, value);
+      if ( Number.isFinite(item.system.max) ) value = Math.min(value, item.system.max);
+    }
+    if ( value === item.system.value ) return;
+    return item.update({ "system.value": value });
   }
 }

@@ -1,4 +1,4 @@
-import { toArray } from "./actor-sheet.mjs";
+import { toArray, formatScale, normalizeAspect } from "./actor-sheet.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ItemSheetV2 } = foundry.applications.sheets;
@@ -19,7 +19,7 @@ export default class VitruviumItemSheet extends HandlebarsApplicationMixin(ItemS
   };
 
   static PARTS = {
-    sheet: { template: "systems/vitruvium/templates/item/item-sheet.hbs", scrollable: [".vitruvium-item-body"] }
+    sheet: { template: "systems/vitruvium/templates/item/item-sheet.hbs", scrollable: [".v-item-body"] }
   };
 
   /** @override */
@@ -34,6 +34,11 @@ export default class VitruviumItemSheet extends HandlebarsApplicationMixin(ItemS
       editable: this.isEditable,
       isDomain: item.type === "domain",
       isProperty: item.type === "property",
+      isLevel: item.type === "level",
+      isAspect: item.type === "aspect",
+      scaleText: item.type === "aspect" ? formatScale(system.scale) : "",
+      statusesText: item.type === "aspect" ? system.statuses.join(", ") : "",
+      aspectCurrent: item.type === "aspect" ? system.current : "",
       typeLabel: game.i18n.localize(`TYPES.Item.${item.type}`),
       pips: item.type === "domain" ? [1, 2, 3].map(n => ({ n, on: n <= system.level })) : null,
       slots: item.type === "domain" ? system.abilitySlots : null,
@@ -47,6 +52,8 @@ export default class VitruviumItemSheet extends HandlebarsApplicationMixin(ItemS
     const data = super._processFormData(event, form, formData);
     const sys = data.system;
     if ( sys ) {
+      if ( this.item.type === "aspect" ) normalizeAspect(sys);
+      if ( this.item.type === "level" && "max" in sys ) sys.max = (sys.max === "" || sys.max == null) ? null : Number(sys.max);
       for ( const key of ["abilities", "statuses", "levels"] ) if ( key in sys ) sys[key] = toArray(sys[key]);
       if ( Array.isArray(sys.levels) ) {
         sys.levels = sys.levels.map(l => ({ ...l, max: (l.max === "" || l.max == null) ? null : Number(l.max) }));

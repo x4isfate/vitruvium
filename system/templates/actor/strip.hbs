@@ -1,0 +1,36 @@
+<div class="v-top" data-mode-pane="full">
+
+<section class="v-strip">
+  <div class="v-chars" data-tooltip="{{localize 'VITRUVIUM.Sheet.rollHint'}}" data-tooltip-direction="UP">
+    {{#each characteristics}}
+    <div class="v-char" data-characteristic="{{key}}">
+      <button type="button" class="v-char-roll" data-action="roll" data-tooltip="{{hint}}">
+        <span class="v-icon" style="-webkit-mask-image:url('{{icon}}');mask-image:url('{{icon}}')"></span>
+        <span class="v-char-label">{{label}}</span>
+      </button>
+      <span class="v-char-value" data-anim-key="char-{{key}}">{{value}}</span>
+      <span class="v-pips">
+        {{#each pips}}<button type="button" class="v-pip {{#if on}}on{{/if}}" data-anim-key="char-{{../key}}-{{n}}" data-action="setCharacteristic" data-value="{{n}}" {{#unless ../../editable}}disabled{{/unless}} aria-label="{{n}}"></button>{{/each}}
+      </span>
+    </div>
+    {{/each}}
+  </div>
+
+  <div class="v-inspiration">
+    <span class="v-eyebrow">{{localize 'VITRUVIUM.Sheet.inspiration'}} {{inspiration.value}}/{{inspiration.max}}</span>
+    <span class="v-stars">
+      {{#each inspiration.pips}}
+      <button type="button" class="v-star {{#if on}}on{{/if}}" data-anim-key="insp-{{n}}" data-action="setInspiration" data-value="{{n}}" aria-pressed="{{on}}" aria-label="{{n}}" {{#unless ../canEditInspiration}}disabled{{/unless}}><span class="v-star-icon" style="-webkit-mask-image:url('{{../inspirationIcon}}');mask-image:url('{{../inspirationIcon}}')"></span></button>
+      {{/each}}
+    </span>
+  </div>
+</section>
+
+{{#if budget}}
+<section class="v-budget" data-tooltip="{{localize 'VITRUVIUM.Budget.hint'}}">
+  {{#each budget}}
+  <span class="v-chip {{#if over}}over{{/if}}">{{label}} <b>{{value}}</b> {{localize 'VITRUVIUM.Budget.of'}} {{max}}</span>
+  {{/each}}
+</section>
+{{/if}}
+</div>
