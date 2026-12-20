@@ -106,3 +106,25 @@ test("шкала аспекта и списки из формы", () => {
   assert.deepEqual(sys.aspects[0].statuses, ["отец", "конкурент"]);
   assert.equal(sys.levels[0].max, null);
 });
+
+test("миграция 0.3: статусы, уровни и аспекты актера становятся предметами", async () => {
+  const { legacyItems } = await import("../system/module/migration.mjs");
+  const items = legacyItems({
+    statuses: [{ name: "Ранение в плечо" }, { name: "  " }],
+    levels: [{ name: "Боезапас", value: 2, max: 20 }],
+    aspects: [{ name: "Дисциплина", subject: "Корабль", value: 1, scale: [{ value: 1, label: "Нормально" }], statuses: ["На грани мятежа", ""] }]
+  });
+  assert.deepEqual(items.map(i => [i.type, i.name]), [["status", "Ранение в плечо"], ["level", "Боезапас"], ["aspect", "Дисциплина"]]);
+  assert.deepEqual(items[1].system, { value: 2, max: 20 });
+  assert.equal(items[2].system.subject, "Корабль");
+  assert.deepEqual(items[2].system.statuses, ["На грани мятежа"]);
+  assert.deepEqual(legacyItems({}), []);
+});
+
+test("аспект из формы: шкала строками и статусы через запятую", async () => {
+  const { normalizeAspect } = await import("../system/module/sheets/actor-sheet.mjs");
+  const sys = normalizeAspect({ value: 2, scaleText: "3 Идеально\n2 Хорошо", statusesText: "отец, конкурент" });
+  assert.deepEqual(sys.scale, [{ value: 3, label: "Идеально" }, { value: 2, label: "Хорошо" }]);
+  assert.deepEqual(sys.statuses, ["отец", "конкурент"]);
+  assert.ok(!("scaleText" in sys));
+});

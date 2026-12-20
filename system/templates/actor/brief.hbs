@@ -1,0 +1,86 @@
+<section class="v-brief" data-mode-pane="brief">
+  <div class="v-brief-chars">
+    <div class="v-radar">
+      <svg viewBox="0 0 {{brief.radar.size}} {{brief.radar.size}}" aria-hidden="true">
+        {{#each brief.radar.rings}}<polygon class="v-radar-ring" points="{{this}}"/>{{/each}}
+        {{#each brief.radar.spokes}}<line class="v-radar-ring" x1="{{../brief.radar.center}}" y1="{{../brief.radar.center}}" x2="{{x}}" y2="{{y}}"/>{{/each}}
+        <polygon class="v-radar-shape" points="{{brief.radar.shape}}"/>
+        {{#each brief.radar.dots}}<circle class="v-radar-dot" cx="{{x}}" cy="{{y}}" r="4"/>{{/each}}
+      </svg>
+      <div class="v-radar-center"><b>{{brief.radar.points}}</b><span>{{localize 'VITRUVIUM.Brief.points'}}</span></div>
+      {{#each brief.radar.axes}}
+      <span class="v-radar-axis" style="left:{{left}}%;top:{{top}}%" data-tooltip="{{label}}">
+        <span class="v-icon" style="-webkit-mask-image:url('{{icon}}');mask-image:url('{{icon}}')"></span><b>{{value}}</b>
+      </span>
+      {{/each}}
+    </div>
+
+    <div class="v-brief-side">
+      <div class="v-brief-cards">
+        {{#each characteristics}}
+        <button type="button" class="v-brief-card" data-action="roll" data-characteristic="{{key}}" data-tooltip="{{hint}}" {{#unless ../canRoll}}disabled{{/unless}}>
+          <span class="v-brief-card-value">{{value}}</span>
+          <span class="v-brief-card-label">{{label}}</span>
+          <span class="v-pips">{{#each pips}}<span class="v-pip {{#if on}}on{{/if}}"></span>{{/each}}</span>
+        </button>
+        {{/each}}
+      </div>
+      <div class="v-inspiration">
+        <span class="v-eyebrow">{{localize 'VITRUVIUM.Sheet.inspiration'}} {{inspiration.value}}/{{inspiration.max}}</span>
+        <span class="v-stars">
+          {{#each inspiration.pips}}
+          <button type="button" class="v-star {{#if on}}on{{/if}}" data-action="setInspiration" data-value="{{n}}" aria-pressed="{{on}}" aria-label="{{n}}" {{#unless ../canEditInspiration}}disabled{{/unless}}><span class="v-star-icon" style="-webkit-mask-image:url('{{../inspirationIcon}}');mask-image:url('{{../inspirationIcon}}')"></span></button>
+          {{/each}}
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="v-brief-grid">
+    <section class="v-brief-block">
+      <h3 class="v-eyebrow">{{localize 'VITRUVIUM.Tab.domains'}}</h3>
+      {{#if brief.domains.length}}
+      <p class="v-tags">{{#each brief.domains}}<button type="button" class="v-tag" data-action="itemEdit" data-item-id="{{id}}" {{#if abilities}}data-tooltip="{{abilities}}"{{/if}}>{{name}} <b>{{level}}</b></button>{{/each}}</p>
+      {{else}}<p class="v-empty">{{localize 'VITRUVIUM.Sheet.empty'}}</p>{{/if}}
+    </section>
+
+    <section class="v-brief-block">
+      <h3 class="v-eyebrow">{{localize 'VITRUVIUM.Tab.attributes'}}</h3>
+      {{#if brief.attributes.length}}
+      <p class="v-tags">{{#each brief.attributes}}<button type="button" class="v-tag" data-action="itemEdit" data-item-id="{{id}}">{{name}}</button>{{/each}}</p>
+      {{else}}<p class="v-empty">{{localize 'VITRUVIUM.Sheet.empty'}}</p>{{/if}}
+    </section>
+
+    <section class="v-brief-block">
+      <h3 class="v-eyebrow">{{localize 'VITRUVIUM.Tab.property'}}</h3>
+      {{#if brief.property.length}}
+      <p class="v-tags">{{#each brief.property}}<button type="button" class="v-tag" data-action="itemEdit" data-item-id="{{id}}" {{#if statuses}}data-tooltip="{{statuses}}"{{/if}}>{{name}}</button>{{/each}}</p>
+      {{else}}<p class="v-empty">{{localize 'VITRUVIUM.Sheet.empty'}}</p>{{/if}}
+    </section>
+
+    <section class="v-brief-block">
+      <h3 class="v-eyebrow">{{localize 'VITRUVIUM.States.statuses'}}</h3>
+      {{#if brief.statuses.length}}
+      <p class="v-tags">{{#each brief.statuses}}<button type="button" class="v-tag" data-action="itemEdit" data-item-id="{{id}}">{{name}}</button>{{/each}}</p>
+      {{else}}<p class="v-empty">{{localize 'VITRUVIUM.Sheet.empty'}}</p>{{/if}}
+    </section>
+
+    {{#if brief.levels.length}}
+    <section class="v-brief-block">
+      <h3 class="v-eyebrow">{{localize 'VITRUVIUM.States.levels'}}</h3>
+      <p class="v-tags">{{#each brief.levels}}<button type="button" class="v-tag lv" data-action="itemEdit" data-item-id="{{id}}">{{name}} <b>{{value}}{{#if max}}/{{max}}{{/if}}</b></button>{{/each}}</p>
+    </section>
+    {{/if}}
+
+    <section class="v-brief-block wide">
+      <h3 class="v-eyebrow">{{localize 'VITRUVIUM.States.aspects'}}</h3>
+      {{#if brief.aspects.length}}
+      <ul class="v-brief-aspects">
+        {{#each brief.aspects}}
+        <li><button type="button" class="v-link" data-action="itemEdit" data-item-id="{{id}}"><b>{{name}}</b></button>{{#if subject}} <em>{{subject}}</em>{{/if}} <span class="v-brief-aspect-value">{{value}}{{#if current}} · {{current}}{{/if}}</span></li>
+        {{/each}}
+      </ul>
+      {{else}}<p class="v-empty">{{localize 'VITRUVIUM.Sheet.empty'}}</p>{{/if}}
+    </section>
+  </div>
+</section>

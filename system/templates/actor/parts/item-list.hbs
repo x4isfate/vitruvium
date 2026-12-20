@@ -2,15 +2,28 @@
   <h3 class="v-eyebrow">{{title}}</h3>
   {{#if editable}}<button type="button" class="v-btn" data-action="itemCreate" data-type="{{type}}"><i class="fa-solid fa-plus"></i> {{localize 'VITRUVIUM.Sheet.add'}}</button>{{/if}}
 </div>
+{{#if hint}}<p class="v-hint">{{hint}}</p>{{/if}}
 {{#unless list.length}}<p class="v-empty">{{localize 'VITRUVIUM.Sheet.dropHint'}}</p>{{/unless}}
 <ol class="v-items">
   {{#each list}}
   <li class="v-item draggable {{#if expanded}}open{{/if}}" data-item-id="{{id}}">
     <div class="v-item-row">
       <img class="v-item-img" src="{{img}}" alt="">
-      <button type="button" class="v-item-name" data-action="itemToggle">{{name}}</button>
+      <button type="button" class="v-item-name" data-action="itemToggle" aria-expanded="{{#if expanded}}true{{else}}false{{/if}}">
+        <span>{{name}}</span>{{#if subject}}<em class="v-item-sub">{{subject}}</em>{{/if}}
+      </button>
+      {{#unless counter}}
       {{#if statuses.length}}<span class="v-tags">{{#each statuses}}<span class="v-tag">{{name}}</span>{{/each}}</span>{{/if}}
       {{#if levels.length}}<span class="v-tags">{{#each levels}}<span class="v-tag lv">{{name}} {{value}}{{#if max}}/{{max}}{{/if}}</span>{{/each}}</span>{{/if}}
+      {{/unless}}
+      {{#if counter}}
+      <span class="v-counter">
+        {{#if ../editable}}<button type="button" class="v-step" data-action="itemStep" data-delta="-1" aria-label="−1"><i class="fa-solid fa-minus"></i></button>{{/if}}
+        <span class="v-counter-value" data-anim-key="item-{{id}}">{{counter.value}}{{#if counter.max}}<small>/{{counter.max}}</small>{{/if}}</span>
+        {{#if ../editable}}<button type="button" class="v-step" data-action="itemStep" data-delta="1" aria-label="+1"><i class="fa-solid fa-plus"></i></button>{{/if}}
+        {{#if counter.label}}<span class="v-counter-label">{{counter.label}}</span>{{/if}}
+      </span>
+      {{/if}}
       <span class="v-item-ctl">
         {{#if ../editable}}
         <button type="button" data-action="itemEdit" data-tooltip="{{localize 'VITRUVIUM.Sheet.edit'}}"><i class="fa-solid fa-pen"></i></button>
@@ -18,7 +31,11 @@
         {{/if}}
       </span>
     </div>
-    {{#if expanded}}<div class="v-item-desc v-rich">{{{description}}}</div>{{/if}}
+    <div class="v-item-more"><div class="v-item-more-inner">
+      {{#if scale.length}}<ul class="v-scale">{{#each scale}}<li class="{{#if on}}on{{/if}}"><b>{{value}}</b> {{label}}</li>{{/each}}</ul>{{/if}}
+      {{#if counter}}{{#if statuses.length}}<p class="v-tags">{{#each statuses}}<span class="v-tag">{{name}}</span>{{/each}}</p>{{/if}}{{/if}}
+      {{#if description}}<div class="v-item-desc v-rich">{{{description}}}</div>{{else}}{{#unless hasBody}}<p class="v-item-desc v-empty">{{localize 'VITRUVIUM.Sheet.noDescription'}}</p>{{/unless}}{{/if}}
+    </div></div>
   </li>
   {{/each}}
 </ol>

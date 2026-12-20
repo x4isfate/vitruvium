@@ -30,7 +30,10 @@ export class VitruviumItem extends Item {
   static DEFAULT_ICONS = {
     domain: "icons/svg/book.svg",
     attribute: "icons/svg/aura.svg",
-    property: "icons/svg/chest.svg"
+    property: "icons/svg/chest.svg",
+    status: "icons/svg/daze.svg",
+    level: "icons/svg/upgrade.svg",
+    aspect: "icons/svg/target.svg"
   };
 
   async _preCreate(data, options, user) {

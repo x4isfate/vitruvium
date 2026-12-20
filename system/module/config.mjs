@@ -45,6 +45,12 @@ export const VITRUVIUM = {
   /** Буква кубика в формуле: 3dv = три особых кубика. */
   dieDenomination: "v",
 
+  /** Темы листов: стандартная по сайту vitruvium.ru и рубиновая из модуля Artarius. */
+  themes: {
+    default:  { label: "VITRUVIUM.Theme.default" },
+    artarius: { label: "VITRUVIUM.Theme.artarius" }
+  },
+
   /** Пути к значкам граней для карточки в чате. */
   faceIcons: {
     0: "systems/vitruvium/assets/dice/face-0.svg",

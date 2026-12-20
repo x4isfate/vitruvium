@@ -7,7 +7,10 @@
     "Item": {
       "domain": "Domain",
       "attribute": "Attribute",
-      "property": "Property"
+      "property": "Property",
+      "status": "Status",
+      "level": "Level",
+      "aspect": "Aspect"
     }
   },
   "VITRUVIUM": {
@@ -73,7 +76,6 @@
       "portrait": "Portrait",
       "inspiration": "Inspiration",
       "stats": "Brief sheet",
-      "statsHint": "Open the brief sheet in a separate window",
       "rollHint": "Click a name to make a check",
       "add": "Add",
       "edit": "Edit",
@@ -88,7 +90,10 @@
       "abilityDescription": "Description",
       "rollDomain": "Roll the domain as a standalone ability",
       "description": "Description",
-      "notes": "Notes"
+      "notes": "Notes",
+      "full": "Full sheet",
+      "mode": "Sheet view",
+      "noDescription": "No description yet. The pencil on the right opens the item."
     },
     "Brief": {
       "title": "Brief sheet",
@@ -110,13 +115,17 @@
       "aspectSubject": "Applies to",
       "aspectValue": "Current level",
       "aspectScale": "Levels, one per line: “3 Perfect”",
-      "aspectStatuses": "Statuses, comma separated"
+      "aspectStatuses": "Statuses, comma separated",
+      "aspectScaleTitle": "Aspect levels"
     },
     "Item": {
       "new": {
         "domain": "New domain",
         "attribute": "New attribute",
-        "property": "New item"
+        "property": "New item",
+        "status": "New status",
+        "level": "New level",
+        "aspect": "New aspect"
       }
     },
     "Actor": {
@@ -180,7 +189,9 @@
       "welcomeShowOnStartHint": "A window with the authors and tips on how to play.",
       "welcomeMenu": "Vitruvium welcome",
       "welcomeMenuLabel": "Open",
-      "welcomeMenuHint": "System authors and how to play in Foundry."
+      "welcomeMenuHint": "System authors and how to play in Foundry.",
+      "theme": "Sheet theme",
+      "themeHint": "Look of sheets, check dialogs and chat cards. Each player picks their own."
     },
     "Welcome": {
       "Title": "Vitruvium",
@@ -195,7 +206,7 @@
       "step1": "<b>Character.</b> In the Actors tab, create a “Player Character”. The GM creates their heroes and opponents as “GM Character”.",
       "step2": "<b>Level and characteristics.</b> On the sheet, pick level 3, 6, 9 or 12; hover over it to see its description. The pips under a characteristic set its level from 1 to 3. The counters under the header show how many points are already spent.",
       "step3": "<b>Domains, attributes, property.</b> Add them with the “Add” button on the matching tab or drag them from the item directory. Abilities are written in the domain sheet.",
-      "step4": "<b>Check.</b> Click a characteristic name. In the window, choose a domain, difficulty, advantages or hindrances, and spend inspiration if needed. The result goes to chat. The “Brief sheet” button in the header opens a character summary in a separate window.",
+      "step4": "<b>Check.</b> Click a characteristic name. In the window, choose a domain, difficulty, advantages or hindrances, and spend inspiration if needed. The result goes to chat. The “Full sheet / Brief sheet” switch in the header shows a character summary right in the sheet.",
       "step5": "<b>GM.</b> The megaphone button on the token controls posts a check request to chat; players roll right from the card. The GM can mark a failure as a partial success.",
       "step6": "<b>Inspiration.</b> Stars on the sheet, no more than six. The GM grants them, checks spend them.",
       "step7": "<b>Dice.</b> Only the special six-sided dice: <code>/r 3dv</code> in chat rolls three. The system rejects other dice. 3D dice come from the “Vitruvium: Dice” module together with Dice So Nice.",
@@ -218,6 +229,13 @@
       "betaNote": "*This version of the system is in open testing and may be distributed to third parties.",
       "rulesLink": "Rules",
       "foundryCredit": "Foundry VTT system, version {version}: 4isfate."
+    },
+    "Theme": {
+      "default": "Standard",
+      "artarius": "Artarius"
+    },
+    "Migration": {
+      "done": "Statuses, levels and aspects became items for {n} characters."
     }
   }
 }

@@ -17,6 +17,25 @@
         <b class="v-char-value">{{system.level}}</b>
       </div>
       {{/if}}
+      {{#if isLevel}}
+      <div class="v-meta-row v-item-fields">
+        <label class="v-inline">{{localize 'VITRUVIUM.States.levelValue'}}
+          <input type="number" step="1" name="system.value" value="{{system.value}}" {{#unless editable}}disabled{{/unless}}>
+        </label>
+        <label class="v-inline">{{localize 'VITRUVIUM.States.levelMax'}}
+          <input type="number" step="1" name="system.max" value="{{system.max}}" placeholder="—" {{#unless editable}}disabled{{/unless}}>
+        </label>
+      </div>
+      {{/if}}
+      {{#if isAspect}}
+      <div class="v-meta-row v-item-fields">
+        <input class="v-grow" type="text" name="system.subject" value="{{system.subject}}" placeholder="{{localize 'VITRUVIUM.States.aspectSubject'}}" {{#unless editable}}disabled{{/unless}}>
+        <label class="v-inline">{{localize 'VITRUVIUM.States.aspectValue'}}
+          <input type="number" step="1" name="system.value" value="{{system.value}}" {{#unless editable}}disabled{{/unless}}>
+          {{#if aspectCurrent}}<b>{{aspectCurrent}}</b>{{/if}}
+        </label>
+      </div>
+      {{/if}}
     </div>
   </header>
 
@@ -52,6 +71,17 @@
         <li class="v-empty">{{localize 'VITRUVIUM.Sheet.empty'}}</li>
         {{/each}}
       </ol>
+    </div>
+    {{/if}}
+
+    {{#if isAspect}}
+    <div class="v-block">
+      <h3 class="v-eyebrow">{{localize 'VITRUVIUM.States.aspectScaleTitle'}}</h3>
+      <textarea name="system.scaleText" rows="5" placeholder="{{localize 'VITRUVIUM.States.aspectScale'}}" {{#unless editable}}disabled{{/unless}}>{{scaleText}}</textarea>
+    </div>
+    <div class="v-block">
+      <h3 class="v-eyebrow">{{localize 'VITRUVIUM.States.statuses'}}</h3>
+      <input type="text" name="system.statusesText" value="{{statusesText}}" placeholder="{{localize 'VITRUVIUM.States.aspectStatuses'}}" {{#unless editable}}disabled{{/unless}}>
     </div>
     {{/if}}
 
