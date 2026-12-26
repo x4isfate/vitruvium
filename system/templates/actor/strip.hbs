@@ -29,7 +29,11 @@
 {{#if budget}}
 <section class="v-budget" data-tooltip="{{localize 'VITRUVIUM.Budget.hint'}}">
   {{#each budget}}
+  {{#if start}}
+  <span class="v-chip">{{label}} <b>{{value}}</b>, {{localize 'VITRUVIUM.Budget.atStart'}} {{max}}</span>
+  {{else}}
   <span class="v-chip {{#if over}}over{{/if}}">{{label}} <b>{{value}}</b> {{localize 'VITRUVIUM.Budget.of'}} {{max}}</span>
+  {{/if}}
   {{/each}}
 </section>
 {{/if}}

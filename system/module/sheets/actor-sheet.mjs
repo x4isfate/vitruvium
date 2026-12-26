@@ -233,12 +233,15 @@ export default class VitruviumActorSheet extends HandlebarsApplicationMixin(Acto
       const pts = system.levelPoints;
       const L = cfg.limits;
       const chip = (labelKey, value, max) => ({ label: game.i18n.localize(labelKey), value, max, over: value > max });
+      // По правилам 3/6/9/12 — число важных предметов на старте, дальше их бывает больше или меньше.
+      // Поэтому этот счётчик только напоминает, сколько было на старте, и не подсвечивает превышение.
+      const startChip = (labelKey, value, max) => ({ ...chip(labelKey, value, max), over: false, start: true });
       budget = [
         chip("VITRUVIUM.Budget.charPoints", b.charPoints, pts),
         chip("VITRUVIUM.Budget.domainCount", b.domainCount, L.domain.count),
         chip("VITRUVIUM.Budget.domainPoints", b.domainPoints, pts),
         chip("VITRUVIUM.Budget.attributes", b.attributes, Math.min(pts, L.attributes)),
-        chip("VITRUVIUM.Budget.property", b.property, pts)
+        startChip("VITRUVIUM.Budget.property", b.property, pts)
       ];
     }
 

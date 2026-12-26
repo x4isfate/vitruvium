@@ -58,6 +58,7 @@
       "attributes": "Attributes",
       "property": "Items",
       "of": "of",
+      "atStart": "at start",
       "hint": "Character creation counters. Going over is highlighted but not forbidden: characters change as the story goes on."
     },
     "Tab": {

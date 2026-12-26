@@ -33,7 +33,7 @@ const ctx = {
   inspiration: { value: 3, max: 6, pips: [1,2,3,4,5,6].map(n => ({ n, on: n <= 3 })) },
   inspirationIcon: "systems/vitruvium/assets/icons/vdohnovenie.svg",
   levels: [["common",3,"Обычный"],["rare",6,"Редкий"],["outstanding",9,"Выдающийся"],["legendary",12,"Легендарный"]].map(([key,points,label]) => ({ key, points, label, hint: get(`VITRUVIUM.Level.${key}Hint`), active: key === "rare" })),
-  budget: [["charPoints",4,6],["domainCount",2,6],["domainPoints",7,6],["attributes",2,6],["property",3,6]].map(([k,v,m]) => ({ label: get(`VITRUVIUM.Budget.${k}`), value: v, max: m, over: v > m })),
+  budget: [["charPoints",4,6],["domainCount",2,6],["domainPoints",7,6],["attributes",2,6],["property",3,6]].map(([k,v,m]) => ({ label: get(`VITRUVIUM.Budget.${k}`), value: v, max: m, over: k !== "property" && v > m, start: k === "property" })),
   domains: [
     { id: "a", name: "Торговля", img: "icons/svg/book.svg", level: 3, slots: 6, pips: [1,2,3].map(n => ({ n, on: true })), abilities: [{ name: "Путевой промысел" }, { name: "Ярмарочные продажи" }, { name: "Антиквар" }], expanded: false },
     { id: "b", name: "Скрытность", img: "icons/svg/book.svg", level: 1, slots: 2, pips: [1,2,3].map(n => ({ n, on: n <= 1 })), abilities: [{ name: "Тихий шаг" }, { name: "Взлом замков" }, { name: "Затеряться в толпе" }], overAbilities: true, expanded: true, description: "<p>Умение оставаться незамеченной.</p>" }
