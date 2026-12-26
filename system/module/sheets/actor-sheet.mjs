@@ -232,13 +232,17 @@ export default class VitruviumActorSheet extends HandlebarsApplicationMixin(Acto
       const b = system.budget;
       const pts = system.levelPoints;
       const L = cfg.limits;
+      // 3/6/9/12 из уровня — это сколько очков, атрибутов и предметов у героя в начале игры.
+      // Дальше их бывает больше или меньше, поэтому такие счётчики показывают стартовое число
+      // и не подсвечиваются. Красным горит только выход за постоянные границы правил.
       const chip = (labelKey, value, max) => ({ label: game.i18n.localize(labelKey), value, max, over: value > max });
+      const startChip = (labelKey, value, start, cap = Infinity) => ({ label: game.i18n.localize(labelKey), value, max: start, over: value > cap, start: true });
       budget = [
-        chip("VITRUVIUM.Budget.charPoints", b.charPoints, pts),
+        startChip("VITRUVIUM.Budget.charPoints", b.charPoints, pts),
         chip("VITRUVIUM.Budget.domainCount", b.domainCount, L.domain.count),
-        chip("VITRUVIUM.Budget.domainPoints", b.domainPoints, pts),
-        chip("VITRUVIUM.Budget.attributes", b.attributes, Math.min(pts, L.attributes)),
-        chip("VITRUVIUM.Budget.property", b.property, pts)
+        startChip("VITRUVIUM.Budget.domainPoints", b.domainPoints, pts),
+        startChip("VITRUVIUM.Budget.attributes", b.attributes, Math.min(pts, L.attributes), L.attributes),
+        startChip("VITRUVIUM.Budget.property", b.property, pts)
       ];
     }
 

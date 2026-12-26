@@ -58,7 +58,8 @@
       "attributes": "Attributes",
       "property": "Items",
       "of": "of",
-      "hint": "Character creation counters. Going over is highlighted but not forbidden: characters change as the story goes on."
+      "atStart": "at start",
+      "hint": "\"At start\" is how many points, attributes and items the character level gives at the start of play. Later there may be more or fewer. Only going past the rule limits is highlighted: more than 6 domains or more than 12 attributes."
     },
     "Tab": {
       "description": "Description",
